@@ -29,6 +29,8 @@ void delayMicroseconds(uint32_t microseconds)
 
     if (!(CoreDebug->DEMCR & CoreDebug_DEMCR_TRCENA_Msk)) {
         CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    }
+    if (!(DWT->CTRL & DWT_CTRL_CYCCNTENA_Msk)) {
         DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
     }
 

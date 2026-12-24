@@ -96,23 +96,23 @@ void HAL_TIM_PWM_MspInit(TIM_HandleTypeDef* tim_baseHandle)
   }
   else if (tim_baseHandle->Instance == TIM4)
   {
-    /* USER CODE BEGIN TIM4_MspDeInit 0 */
+    /* USER CODE BEGIN TIM4_MspInit 0 */
  
-    /* USER CODE END TIM4_MspDeInit 0 */
-    __HAL_RCC_TIM4_CLK_DISABLE();
-    /* USER CODE BEGIN TIM4_MspDeInit 1 */
+    /* USER CODE END TIM4_MspInit 0 */
+    __HAL_RCC_TIM4_CLK_ENABLE();
+    /* USER CODE BEGIN TIM4_MspInit 1 */
  
-    /* USER CODE END TIM4_MspDeInit 1 */
+    /* USER CODE END TIM4_MspInit 1 */
   }
   else if (tim_baseHandle->Instance == TIM12)
   {
-    /* USER CODE BEGIN TIM12_MspDeInit 0 */
+    /* USER CODE BEGIN TIM12_MspInit 0 */
  
-    /* USER CODE END TIM12_MspDeInit 0 */
-    __HAL_RCC_TIM12_CLK_DISABLE();
-    /* USER CODE BEGIN TIM12_MspDeInit 1 */
+    /* USER CODE END TIM12_MspInit 0 */
+    __HAL_RCC_TIM12_CLK_ENABLE();
+    /* USER CODE BEGIN TIM12_MspInit 1 */
  
-    /* USER CODE END TIM12_MspDeInit 1 */
+    /* USER CODE END TIM12_MspInit 1 */
   }
 }
 
@@ -135,7 +135,7 @@ void HAL_UART_MspInit(UART_HandleTypeDef* huart)
     */
     GPIO_InitStruct.Pin = GPIO_PIN_2 | GPIO_PIN_3;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
     GPIO_InitStruct.Alternate = GPIO_AF7_USART2;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);

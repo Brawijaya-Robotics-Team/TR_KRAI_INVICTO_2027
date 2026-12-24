@@ -142,6 +142,4 @@ Untuk setiap permintaan fitur:
 
 ## 9. Temuan yang Perlu Dijaga
 
-- Kode aktif memblokir hingga 11 s per siklus uji motor; penerimaan UART tetap di-IRQ tetapi perintah tidak diproses karena switch dikomentari.
-- setMotorSpeedBTS() belum melakukan clamp ke ARR 999; setpoint kinematika dapat menghasilkan compare di luar rentang yang dimaksudkan.
 - HAL_TIM_PWM_MspInit() di src/stm32f4xx_hal_msp.c mengaktifkan TIM2 tetapi men-disable TIM4/TIM12 pada cabangnya. Jalur init saat ini juga memiliki HAL_TIM_Base_MspInit() yang mengaktifkan ketiganya, namun inkonsistensi ini perlu diaudit sebelum mengubah urutan inisialisasi atau meregenerasi Cube.

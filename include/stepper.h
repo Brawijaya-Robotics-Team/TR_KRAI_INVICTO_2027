@@ -19,9 +19,11 @@ extern "C" {
 #include <stdint.h>
 #include <stdbool.h>
 
-/* Parameter Default Motor Stepper */
-#define STEPS_PER_REV           200     // 1.8 derajat per step (full step)
-#define DEFAULT_STEP_DELAY_US   1000    // Delay pulsa CLK default (microsecond)
+/* Parameter Default Motor Stepper (TB6560 DIP switch: 1/8 step, arus 3 A) */
+#define STEPPER_FULL_STEPS_PER_REV  200     // Asumsi motor 1.8 derajat/step (konfirmasi datasheet motor)
+#define STEPPER_MICROSTEP           8       // Excitation mode 1/8 step (diatur via DIP switch TB6560)
+#define STEPS_PER_REV               (STEPPER_FULL_STEPS_PER_REV * STEPPER_MICROSTEP) // 1600 pulse/putaran (0.225 deg/pulse)
+#define DEFAULT_STEP_DELAY_US       200     // Delay setengah periode CLK awal (us); 400 us/pulse = 2500 pulse/s (~93.75 RPM), perlu uji torsi/hardware
 
 /* ====================================================================
  * DEFINISI PIN STEPPER (Driver TB6560 3A)

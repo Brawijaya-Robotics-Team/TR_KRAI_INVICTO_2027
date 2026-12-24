@@ -47,7 +47,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint8_t receiveESP[10];
+volatile uint8_t receiveESP[10];
+static uint8_t uartRxByte = 0;
 /* USER CODE END PV */
 int Selection = 0;
 /* Private function prototypes -----------------------------------------------*/
@@ -115,17 +116,63 @@ int main(void)
   /* USER CODE END 2 */
   Inverse_Kinematics_Mecanum(0, 0, 0, 0);
   /* Infinite loop */
-  HAL_UART_Receive_IT(&huart2, receiveESP, 1);
+  HAL_UART_Receive_IT(&huart2, &uartRxByte, 1);
   /* USER CODE BEGIN WHILE */
   while (1)
   {
     /* USER CODE END WHILE */
-	Inverse_Kinematics_Mecanum(100, 0, 0, 0);
-	HAL_Delay(5000);
-	Inverse_Kinematics_Mecanum(-100, 0, 0, 0);
-	HAL_Delay(6000);
-	Inverse_Kinematics_Mecanum(0, 0, 0, 0);
+
 	/* USER CODE BEGIN 3 */
+
+	/* TES BEBERAPA AKTUATOR SECARA BERURUTAN (MAJU-MUNDUR, ON-OFF, STEP) 
+	Inverse_Kinematics_Mecanum(2000, 0, 0, 0);
+	HAL_Delay(2000);
+	Inverse_Kinematics_Mecanum(-2000, 0, 0, 0);
+	HAL_Delay(2000);
+	Inverse_Kinematics_Mecanum(0, 0, 0, 0);
+	HAL_Delay(2000);
+	pneu1_On();
+	HAL_Delay(2000);
+	pneu1_Off();
+	HAL_Delay(2000);
+	pneu2_On();
+	HAL_Delay(2000);
+	pneu2_Off();
+	HAL_Delay(2000);
+	stepper1_Step(STEPS_PER_REV, DEFAULT_STEP_DELAY_US);
+	HAL_Delay(5000);
+	*/
+
+	/* Tes beberapa aktuator yang dikontrol menggunakan stick PS3*/
+	switch (receiveESP[0]) {
+		case 1: // MAJU (Vx positif)
+			Inverse_Kinematics_Mecanum(1000, 0, 0, 0);
+			Selection = 1;
+			break;
+		case 2: 
+			moveStepperUp();
+			break;
+		case 3: 
+			moveStepperDown();
+			break;
+		case 4: 
+			pneu1_On();
+			break;
+		case 5: // pneumatic 1 ON
+			pneu1_Off();
+			break;
+		case 6: // pneumatic 1 OFF
+			pneu2_On();
+			break;
+		default:
+			if (Selection == 1) {
+				Inverse_Kinematics_Mecanum_Decay(-500, 0, 0, 0);
+				HAL_Delay(500);
+				Selection = 0;
+			}
+			Inverse_Kinematics_Mecanum(0, 0, 0, 0);
+			break;
+	}		
   /* Nonaktifkan sementara pemrosesan perintah dari receiveESP. */
   /*
   switch (receiveESP[0]) {
@@ -362,8 +409,16 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart->Instance == USART2)
     {
-        // receiveESP[0] sudah terisi data baru di sini
-        HAL_UART_Receive_IT(&huart2, receiveESP, 1);  // re-arm supaya siap terima byte berikutnya
+        receiveESP[0] = uartRxByte;
+        HAL_UART_Receive_IT(&huart2, &uartRxByte, 1);  // re-arm supaya siap terima byte berikutnya
+    }
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == USART2)
+    {
+        HAL_UART_Receive_IT(&huart2, &uartRxByte, 1);  // pulihkan RX interrupt setelah error (FE/NE/ORE)
     }
 }
 /* USER CODE END 4 */
