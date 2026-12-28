@@ -47,8 +47,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-volatile uint8_t receiveESP[10];
-static uint8_t uartRxByte = 0;
+uint8_t receiveESP[10];
+uint8_t uartRxByte = 0;
 /* USER CODE END PV */
 int Selection = 0;
 /* Private function prototypes -----------------------------------------------*/
@@ -124,7 +124,8 @@ int main(void)
 
 	/* USER CODE BEGIN 3 */
 
-	/* TES BEBERAPA AKTUATOR SECARA BERURUTAN (MAJU-MUNDUR, ON-OFF, STEP) 
+	/* TES BEBERAPA AKTUATOR SECARA BERURUTAN (MAJU-MUNDUR, ON-OFF, STEP) */
+	/* 
 	Inverse_Kinematics_Mecanum(2000, 0, 0, 0);
 	HAL_Delay(2000);
 	Inverse_Kinematics_Mecanum(-2000, 0, 0, 0);
@@ -146,33 +147,30 @@ int main(void)
 	/* Tes beberapa aktuator yang dikontrol menggunakan stick PS3*/
 	switch (receiveESP[0]) {
 		case 1: // MAJU (Vx positif)
-			Inverse_Kinematics_Mecanum(1000, 0, 0, 0);
-			Selection = 1;
+			Inverse_Kinematics_Mecanum(2000, 0, 0, 0);
 			break;
 		case 2: 
-			moveStepperUp();
+			Inverse_Kinematics_Mecanum(-2000, 0, 0, 0);
 			break;
 		case 3: 
-			moveStepperDown();
+			moveStepperUp();
 			break;
 		case 4: 
-			pneu1_On();
+			moveStepperDown();
 			break;
 		case 5: // pneumatic 1 ON
-			pneu1_Off();
+			pneu1_On();
 			break;
 		case 6: // pneumatic 1 OFF
-			pneu2_On();
+			pneu1_Off();
 			break;
 		default:
-			if (Selection == 1) {
-				Inverse_Kinematics_Mecanum_Decay(-500, 0, 0, 0);
-				HAL_Delay(500);
-				Selection = 0;
-			}
+			stopAllSteppers();
 			Inverse_Kinematics_Mecanum(0, 0, 0, 0);
 			break;
-	}		
+	}
+
+
   /* Nonaktifkan sementara pemrosesan perintah dari receiveESP. */
   /*
   switch (receiveESP[0]) {
@@ -357,7 +355,7 @@ int main(void)
 }
 
 
-  /* USER CODE END 3 */
+/* USER CODE END 3 */
 
 /**
   * @brief System Clock Configuration
@@ -380,10 +378,10 @@ void SystemClock_Config(void)
   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
-  RCC_OscInitStruct.PLL.PLLM = 8;
-  RCC_OscInitStruct.PLL.PLLN = 336;
+  RCC_OscInitStruct.PLL.PLLM = 4;
+  RCC_OscInitStruct.PLL.PLLN = 168;
   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
-  RCC_OscInitStruct.PLL.PLLQ = 4;
+  RCC_OscInitStruct.PLL.PLLQ = 7;
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
   {
     Error_Handler();
@@ -414,6 +412,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     }
 }
 
+/*
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
     if (huart->Instance == USART2)
@@ -421,6 +420,7 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
         HAL_UART_Receive_IT(&huart2, &uartRxByte, 1);  // pulihkan RX interrupt setelah error (FE/NE/ORE)
     }
 }
+*/
 /* USER CODE END 4 */
 
 /**
